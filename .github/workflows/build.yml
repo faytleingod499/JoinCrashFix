@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -45,3 +45,16 @@ jobs:
         with:
           name: JoinCrashFix-${{ env.VERSION }}
           path: out/JoinCrashFix-${{ env.VERSION }}.zip
+
+      # keep one built zip per version in releases/ (only the first build of a version is kept)
+      - name: Save the zip in the repo
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -f "releases/JoinCrashFix-$VERSION.zip" ]; then echo "releases/JoinCrashFix-$VERSION.zip already saved"; exit 0; fi
+          mkdir -p releases
+          cp "out/JoinCrashFix-$VERSION.zip" releases/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "releases/JoinCrashFix-$VERSION.zip"
+          git commit -m "Built JoinCrashFix $VERSION [skip ci]"
+          git push

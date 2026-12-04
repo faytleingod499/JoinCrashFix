@@ -6,7 +6,7 @@ This mod was created with the assistance of AI.
 
 ## Building
 
-- **GitHub:** every push runs the Build workflow (Actions tab). The finished Thunderstore zip is in the run's artifact.
+- **GitHub:** every push runs the Build workflow (Actions tab). The first build of each version is saved as `releases/JoinCrashFix-<version>.zip`, and every run also has it as an artifact.
 - **Windows:** run `build-windows.bat` (needs the .NET SDK 8 or newer and GDWeave installed). It writes `out\JoinCrashFix-<version>.zip`.
 
 ## Technical details
