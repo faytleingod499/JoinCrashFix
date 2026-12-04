@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # GDWeave.dll and Serilog.dll to compile against: built from GDWeave's source at a fixed commit (2.0.14)
+      - name: Build GDWeave
+        run: |
+          git init -q gdweave-src
+          cd gdweave-src
+          git remote add origin https://github.com/NotNite/GDWeave
+          git fetch -q --depth 1 origin 5c3feaefdf5261d1b432c628237e381a1d0a50fb
+          git checkout -q FETCH_HEAD
+          dotnet build GDWeave/GDWeave.csproj -c Release -o "$GITHUB_WORKSPACE/gdweave/core"
+
+      - name: Build Join Crash Fix
+        run: dotnet build source/JoinCrashFix/JoinCrashFix.csproj -c Release -o build/dll "-p:GDWeaveCore=$GITHUB_WORKSPACE/gdweave/core"
+
+      - name: Make the Thunderstore zip
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('thunderstore/manifest.json'))['version_number'])")
+          STAGE=build/stage
+          mkdir -p "$STAGE/GDWeave/mods/JoinCrashFix" out
+          cp thunderstore/manifest.json thunderstore/README.md thunderstore/CHANGELOG.md thunderstore/icon.png LICENSE "$STAGE/"
+          cp package/JoinCrashFix/manifest.json build/dll/JoinCrashFix.dll "$STAGE/GDWeave/mods/JoinCrashFix/"
+          (cd "$STAGE" && zip -r -X "../../out/JoinCrashFix-$VERSION.zip" .)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JoinCrashFix-${{ env.VERSION }}
+          path: out/JoinCrashFix-${{ env.VERSION }}.zip

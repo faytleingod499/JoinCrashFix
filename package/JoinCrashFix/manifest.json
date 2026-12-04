@@ -1,0 +1,10 @@
+{
+    "Id": "JoinCrashFix",
+    "AssemblyPath": "JoinCrashFix.dll",
+    "Metadata": {
+        "Name": "Join Crash Fix",
+        "Author": "Fayt",
+        "Version": "1.0.0",
+        "Description": "Fixes a base-game bug that randomly crashes the game when a player joins your lobby. This mod was created with the assistance of AI."
+    }
+}

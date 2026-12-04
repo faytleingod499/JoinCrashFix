@@ -1,0 +1,9 @@
+{
+    "name": "Join_Crash_Fix",
+    "version_number": "1.0.0",
+    "website_url": "https://github.com/faytleingod499/JoinCrashFix",
+    "description": "Fixes a base-game bug that randomly crashes the game (in steamclient64.dll) when a player joins your lobby. This mod was created with the assistance of AI.",
+    "dependencies": [
+        "NotNet-GDWeave-2.0.14"
+    ]
+}
